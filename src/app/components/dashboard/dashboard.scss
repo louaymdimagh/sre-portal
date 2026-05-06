@@ -1,0 +1,8 @@
+/* Dashboard inherits global styles from styles.scss */
+:host { display: block; }
+
+/* Override ngx-charts text color for dark theme */
+::ng-deep .ngx-charts {
+  text { fill: #94a3b8 !important; }
+  .gridline-path { stroke: #2d3250 !important; }
+}

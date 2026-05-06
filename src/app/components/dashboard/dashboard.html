@@ -1,0 +1,147 @@
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="sidebar-icon">⚡</span>
+      <span class="sidebar-title">SRE Hub</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" class="nav-item active" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/inventory" class="nav-item" id="nav-inventory">
+        <span class="nav-icon">🗂️</span>
+        <span>Inventory</span>
+      </a>
+      <a routerLink="/deploy" class="nav-item" id="nav-deploy">
+        <span class="nav-icon">🚀</span>
+        <span>Provision</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ currentUser()?.username?.charAt(0)?.toUpperCase() }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ currentUser()?.username }}</span>
+          <span class="user-role">{{ currentUser()?.role }}</span>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()" id="btn-logout">⏻</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Real-time infrastructure overview</p>
+      </div>
+      <div class="health-badge"
+           [class.healthy]="healthPercentage() >= 80"
+           [class.degraded]="healthPercentage() < 80 && healthPercentage() >= 50"
+           [class.critical]="healthPercentage() < 50">
+        {{ healthPercentage() }}% Healthy
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card" id="kpi-total">
+        <div class="kpi-icon total">🖥️</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Total Resources</span>
+          <span class="kpi-value">{{ totalResources() }}</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-online">
+        <div class="kpi-icon online">✅</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Online</span>
+          <span class="kpi-value success">{{ onlineResources() }}</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-offline">
+        <div class="kpi-icon offline">💤</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Offline</span>
+          <span class="kpi-value muted">{{ offlineResources() }}</span>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-errors">
+        <div class="kpi-icon error">⚠️</div>
+        <div class="kpi-body">
+          <span class="kpi-label">Errors</span>
+          <span class="kpi-value" [class.error]="errorResources() > 0" [class.success]="errorResources() === 0">
+            {{ errorResources() }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+      <div class="chart-card" id="chart-cpu">
+        <h3 class="chart-title">⚡ CPU Usage (%)</h3>
+        @if (cpuChartData().length > 0) {
+          <ngx-charts-bar-horizontal
+            [results]="cpuChartData()"
+            [scheme]="colorScheme"
+            [xAxis]="true"
+            [yAxis]="true"
+            [showDataLabel]="true"
+            [gradient]="true"
+            [roundDomains]="true"
+            [view]="[560, 280]">
+          </ngx-charts-bar-horizontal>
+        } @else {
+          <p class="no-data">No online resources to display</p>
+        }
+      </div>
+
+      <div class="chart-card" id="chart-memory">
+        <h3 class="chart-title">💾 Memory Usage (GB)</h3>
+        @if (memoryChartData().length > 0) {
+          <ngx-charts-bar-horizontal
+            [results]="memoryChartData()"
+            [scheme]="memColorScheme"
+            [xAxis]="true"
+            [yAxis]="true"
+            [showDataLabel]="true"
+            [gradient]="true"
+            [roundDomains]="true"
+            [view]="[560, 280]">
+          </ngx-charts-bar-horizontal>
+        } @else {
+          <p class="no-data">No online resources to display</p>
+        }
+      </div>
+    </section>
+
+    <!-- Recent Resources -->
+    <section class="recent-card">
+      <div class="recent-header">
+        <h3 class="chart-title">🗂️ Recent Resources</h3>
+        <a routerLink="/inventory" class="view-all-btn">View All →</a>
+      </div>
+      <div class="resources-table">
+        <div class="table-header">
+          <span>Name</span><span>Type</span><span>Region</span><span>Status</span><span>CPU</span><span>Mem</span>
+        </div>
+        @for (r of resources().slice(0, 5); track r.id) {
+          <div class="table-row">
+            <span class="res-name">{{ r.name }}</span>
+            <span class="res-type">{{ r.type }}</span>
+            <span class="res-region">{{ r.region }}</span>
+            <span class="status-badge" [class]="r.status.toLowerCase()">{{ r.status }}</span>
+            <span class="res-metric">{{ r.cpuUsage }}%</span>
+            <span class="res-metric">{{ r.memoryUsage }}GB</span>
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+</div>

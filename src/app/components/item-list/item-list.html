@@ -1,0 +1,133 @@
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="sidebar-icon">⚡</span>
+      <span class="sidebar-title">SRE Hub</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" class="nav-item" id="nav-dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a routerLink="/inventory" class="nav-item active" id="nav-inventory">
+        <span class="nav-icon">🗂️</span><span>Inventory</span>
+      </a>
+      <a routerLink="/deploy" class="nav-item" id="nav-deploy">
+        <span class="nav-icon">🚀</span><span>Provision</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ currentUser()?.username?.charAt(0)?.toUpperCase() }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ currentUser()?.username }}</span>
+          <span class="user-role">{{ currentUser()?.role }}</span>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()" id="btn-logout">⏻</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Inventory</h1>
+        <p class="page-subtitle">
+          {{ filteredResources().length }} resource{{ filteredResources().length !== 1 ? 's' : '' }} found
+        </p>
+      </div>
+      <a routerLink="/deploy" class="provision-btn" id="btn-provision">+ Provision New</a>
+    </header>
+
+    <!-- Search & Filter Bar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="Search by name, type or region..."
+          [value]="searchQuery()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </div>
+      <div class="filter-wrap">
+        @for (s of statusOptions; track s) {
+          <button
+            class="filter-btn"
+            [class.active]="selectedStatus() === s"
+            (click)="onFilterStatus(s)"
+            [id]="'filter-' + s.toLowerCase()">
+            {{ s }}
+          </button>
+        }
+      </div>
+      <div class="count-badges">
+        @if (filteredResources().filter(r => r.status === 'Error').length > 0) {
+          <span class="count-badge error-badge">
+            {{ filteredResources().filter(r => r.status === 'Error').length }} Error
+          </span>
+        }
+        @if (filteredResources().filter(r => r.status === 'Online').length > 0) {
+          <span class="count-badge online-badge">
+            {{ filteredResources().filter(r => r.status === 'Online').length }} Online
+          </span>
+        }
+      </div>
+    </div>
+
+    <!-- Resource Table -->
+    <div class="table-card">
+      <div class="table-header-row">
+        <span>Resource Name</span>
+        <span>Type</span>
+        <span>Environment</span>
+        <span>Region</span>
+        <span>CPU</span>
+        <span>Memory</span>
+        <span>Status</span>
+        <span>Actions</span>
+      </div>
+
+      @for (r of filteredResources(); track r.id) {
+        <div class="table-data-row" [class.row-error]="r.status === 'Error'">
+          <span class="name-text">{{ r.name }}</span>
+          <span class="type-badge">{{ r.type }}</span>
+          <span class="env-text">{{ r.environment }}</span>
+          <span class="region-text">{{ r.region }}</span>
+          <div class="metric-cell">
+            <div class="metric-bar">
+              <div class="metric-fill cpu" [style.width.%]="r.cpuUsage"></div>
+            </div>
+            <span>{{ r.cpuUsage }}%</span>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-bar">
+              <div class="metric-fill mem" [style.width.%]="(r.memoryUsage / 32) * 100"></div>
+            </div>
+            <span>{{ r.memoryUsage }}GB</span>
+          </div>
+          <span class="status-badge" [class]="r.status.toLowerCase()">{{ r.status }}</span>
+          <div class="actions">
+            @if (r.status === 'Offline' || r.status === 'Error') {
+              <button class="action-btn start" (click)="startResource(r.id)" [id]="'btn-start-' + r.id">▶ Start</button>
+            }
+            @if (r.status === 'Online') {
+              <button class="action-btn stop" (click)="stopResource(r.id)" [id]="'btn-stop-' + r.id">⏹ Stop</button>
+            }
+            <button class="action-btn delete" (click)="deleteResource(r.id)" [id]="'btn-delete-' + r.id">🗑</button>
+          </div>
+        </div>
+      }
+
+      @if (filteredResources().length === 0) {
+        <div class="empty-state">
+          <span>🔍</span>
+          <p>No resources match your search.</p>
+        </div>
+      }
+    </div>
+  </main>
+</div>

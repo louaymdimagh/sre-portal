@@ -1,0 +1,35 @@
+<div class="login-page">
+  <div class="bg-grid"></div>
+  <div class="login-container">
+    <div class="logo-section">
+      <div class="logo-icon">⚡</div>
+      <h1 class="logo-name">SRE Hub</h1>
+      <p class="logo-subtitle">Site Reliability Engineering Portal</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 class="auth-title">Select Your Role</h2>
+      <p class="auth-desc">Choose how you want to access the platform</p>
+
+      <div class="role-cards">
+        <div class="role-card fade-in-delay-1" (click)="login('Developer')" id="role-developer">
+          <div class="role-icon">👨‍💻</div>
+          <h3>Developer</h3>
+          <p>View dashboards, monitor resources, and deploy new infrastructure</p>
+          <span class="role-badge dev">Read &amp; Deploy</span>
+        </div>
+
+        <div class="role-card fade-in-delay-2" (click)="login('SRE Admin')" id="role-sre-admin">
+          <div class="role-icon">🛡️</div>
+          <h3>SRE Admin</h3>
+          <p>Full control: manage, configure, start/stop all infrastructure resources</p>
+          <span class="role-badge admin">Full Access</span>
+        </div>
+      </div>
+
+      <div class="login-footer">
+        <span class="secure-label">🔒 Secure Role-Based Access Control</span>
+      </div>
+    </div>
+  </div>
+</div>

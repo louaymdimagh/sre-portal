@@ -1,0 +1,92 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="sidebar-icon">⚡</span>
+      <span class="sidebar-title">SRE Hub</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" class="nav-item" id="nav-dashboard"><span class="nav-icon">📊</span><span>Dashboard</span></a>
+      <a routerLink="/inventory" class="nav-item" id="nav-inventory"><span class="nav-icon">🗂️</span><span>Inventory</span></a>
+      <a routerLink="/deploy" class="nav-item active" id="nav-deploy"><span class="nav-icon">🚀</span><span>Provision</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ currentUser()?.username?.charAt(0)?.toUpperCase() }}</div>
+        <div class="user-details">
+          <span class="user-name">{{ currentUser()?.username }}</span>
+          <span class="user-role">{{ currentUser()?.role }}</span>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()" id="btn-logout">⏻</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Provision Resource</h1>
+        <p class="page-subtitle">Deploy a new infrastructure resource</p>
+      </div>
+    </header>
+
+    @if (submitted()) {
+      <div class="success-banner" id="success-message">
+        ✅ Resource <strong>{{ name() }}</strong> is being provisioned! Redirecting to Inventory…
+      </div>
+    }
+
+    <div class="form-card">
+      <form (ngSubmit)="submit()" id="provision-form">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label class="form-label" for="field-name">Resource Name *</label>
+            <input
+              id="field-name"
+              class="form-input"
+              type="text"
+              placeholder="e.g. prod-api-03"
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-type">Resource Type</label>
+            <select id="field-type" class="form-select" [value]="type()" (change)="type.set($any($event.target).value)">
+              @for (t of resourceTypes; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-region">Region</label>
+            <select id="field-region" class="form-select" [value]="region()" (change)="region.set($any($event.target).value)">
+              @for (r of regions; track r) {
+                <option [value]="r">{{ r }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="field-env">Environment</label>
+            <select id="field-env" class="form-select" [value]="environment()" (change)="environment.set($any($event.target).value)">
+              @for (e of environments; track e) {
+                <option [value]="e">{{ e }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a routerLink="/inventory" class="cancel-btn">Cancel</a>
+          <button type="submit" class="submit-btn" id="btn-submit" [disabled]="!name().trim()">
+            🚀 Provision Resource
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
