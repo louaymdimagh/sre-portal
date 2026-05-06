@@ -457,5 +457,4 @@ Ce projet est privé et appartient à l'équipe SRE.
 
 ---
 
-**Auteur** : yassinebenrayana-tech  
-**Dernière mise à jour** : Mai 2026
+
